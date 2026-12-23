@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.crossref.org; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>R-PACED</title>
+<meta name="description" content="R-PACED membantu guru memetakan pace memakai AI dalam mengajar, dan membantu peneliti merancang penelitian yang terkait dengan model R-PACED.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f121a" media="(prefers-color-scheme: dark)">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:title" content="R-PACED">
+<meta property="og:description" content="Teachers' Pedagogical Transformation at the Pace of Society">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://r-paced.biz.id/">
+<meta property="og:image" content="https://r-paced.biz.id/icons/ikon-512.png">
+<link rel="canonical" href="https://r-paced.biz.id/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/ikon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#isi" data-aksi="keIsi">Lewati ke isi</a>
+<div class="pitabar off" id="luring" role="status" hidden>Anda sedang luring. Isian tetap tersimpan di perangkat ini.</div>
+<div id="app"><noscript><p style="padding:24px">R-PACED memerlukan JavaScript. Aktifkan JavaScript di browser Anda, lalu muat ulang halaman.</p></noscript></div>
+
+<dialog id="dlgCite" aria-labelledby="citeT">
+ <h2 id="citeT">Cara mengutip R-PACED</h2>
+ <p>Format APA 7. Model ini dirumuskan dalam disertasi (Subbab 5.2.1, Gambar 4.8 dan 4.9).</p>
+ <div class="cite" id="citeTxt">Raihan, P. D. (2026). <i>Transformasi praktik guru melalui pemanfaatan AI dalam pembelajaran mendalam untuk meningkatkan keterampilan interpersonal dan kemampuan berpikir kritis siswa Fase B SD pada era Society 5.0</i> [Disertasi doktoral, Universitas Negeri Yogyakarta].</div>
+ <p class="small mut">Kutipan dalam teks: (Raihan, 2026). Judul diambil dari naskah proposal dan akan diperbarui bila judul final atau tahun terbit berubah.</p>
+ <div class="ctrl"><button type="button" data-aksi="salinKutipan">Salin kutipan</button><button type="button" class="ghost" data-aksi="tutupKutip">Tutup</button></div>
+</dialog>
+<dialog id="dlgHapus" aria-labelledby="hapusT">
+ <h2 id="hapusT">Hapus semua data?</h2>
+ <p>Isian, peta pace, dan rencana penelitian di browser ini akan hilang dan tidak bisa dikembalikan. Unduh dulu bila masih diperlukan.</p>
+ <div class="ctrl"><button type="button" class="ghost" data-aksi="batalHapus">Batal</button><button type="button" class="ghost" data-aksi="unduhData">Unduh data saya</button><button type="button" class="danger" data-aksi="yaHapus">Hapus semua data</button></div>
+</dialog>
+<div class="snack" id="versiBaru" role="status" hidden><span>Versi baru tersedia</span><button type="button">Perbarui</button></div>
+<div class="toast" id="toast" role="status"></div>
+</body>
+</html>

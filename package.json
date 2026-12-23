@@ -1,0 +1,10 @@
+{
+  "name": "r-paced",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sw": "node tools/buat-sw.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "siap": "npm test && npm run sw"
+  }
+}

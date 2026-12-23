@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+.env*
+*.log
+.firebase/
+.claude/
+# Kartu model dan prompt AI: hanya di server
+functions/private/
+functions/.secret.local

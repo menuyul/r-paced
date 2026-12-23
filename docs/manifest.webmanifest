@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "R-PACED",
+  "short_name": "R-PACED",
+  "description": "Petakan pace guru memakai AI dan rancang penelitian yang terkait dengan model R-PACED.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#131829",
+  "theme_color": "#131829",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "icons/ikon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/ikon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
