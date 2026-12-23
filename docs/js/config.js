@@ -9,3 +9,7 @@ export const FIREBASE = {
 };
 /* Analisis AI di server belum dibuat. */
 export const AI_AKTIF = false;
+/* Sumbangan isian untuk laporan bersama. Nyalakan hanya setelah dua baris di bawahnya terisi. */
+export const KONTRIBUSI_AKTIF = false;
+export const NOMOR_ETIK = '';
+export const LAMA_SIMPAN = '';

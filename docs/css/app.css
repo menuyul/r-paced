@@ -321,3 +321,4 @@ main h1,main h2,main h3{overflow-wrap:break-word}
 @media(display-mode:standalone){header.top{padding-top:env(safe-area-inset-top)}}
 @media print{header.top,nav.main,.stagenav,.ctrl,.snack,.toast,footer{display:none!important}body{padding:0}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.hcards>[data-bersama]{display:contents}

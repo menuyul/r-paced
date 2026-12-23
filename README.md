@@ -56,13 +56,19 @@ Menyiapkan project Firebase (paket gratis):
 5. Firestore: buat dokumen `staf/{UID admin}` berisi `jenis` = `admin` (string), `nama` (string), `aktif` = `true` (boolean).
 6. Firestore > Rules: tempel isi `firestore.rules`, lalu Publish.
 
-Menguji aturan (perlu Java):
+Menguji aturan (perlu Java 25 atau lebih baru):
 
 ```bash
 npx firebase-tools emulators:exec --only firestore --project demo-rpaced "node tests/aturan.emulator.mjs"
 ```
 
 Akses mesin ke mesin dijelaskan di [API-MESIN.md](API-MESIN.md).
+
+## Laporan bersama
+
+Guru dapat menyumbangkan salinan isiannya (`kontribusi/{uid}`). Tugas terjadwal Claude Code di repo privat terpisah menyusunnya menjadi satu draf (`laporan/{tanggal}`) memakai akun jenis `analis`, yang menurut `firestore.rules` hanya boleh membuat draf. Admin meninjau lalu menerbitkannya di tab Laporan. Tidak ada analisis yang dipicu atau dibuat untuk pengguna tertentu.
+
+Persetujuan guru baru muncul bila `KONTRIBUSI_AKTIF` di `docs/js/config.js` bernilai `true`, dan itu hanya boleh setelah `NOMOR_ETIK` dan `LAMA_SIMPAN` terisi.
 
 ## Kutipan
 

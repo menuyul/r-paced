@@ -12,3 +12,5 @@
 .daftar span{display:block;font-size:15px;color:var(--mut)}
 .daftar .aksi{display:flex;flex-wrap:wrap;gap:8px}
 .adm input[type=radio]{width:auto;min-height:0}
+.pratinjau{border:2px dashed var(--line);border-radius:18px;padding:18px;margin-top:20px}
+.pratinjau>h3{font-size:15px;color:var(--mut);margin-top:28px;border-top:1px solid var(--line);padding-top:16px}

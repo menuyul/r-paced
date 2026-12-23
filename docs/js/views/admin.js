@@ -2,9 +2,13 @@
 import { uraikanEmail, periksaDomain, sandiAcak, emailMesin, pesanUndangan } from '../akses.js';
 import { adminSaya, masukAdmin, keluarAdmin, aturUlangSandi, buatAkun, pesanGalatMasuk } from '../auth.js';
 import { $, esc, salin, toast, tglPanjang } from '../util.js';
+import { olahLaporan } from '../laporan.js';
+import { bagianGuru, bagianPeneliti } from './bersama.js';
 import { BRAND } from './umum.js';
 
-const TAB = { undangan: 'Undangan', domain: 'Domain', pengguna: 'Pengguna', staf: 'Admin & mesin' };
+const TAB = { undangan: 'Undangan', domain: 'Domain', pengguna: 'Pengguna', laporan: 'Laporan', staf: 'Admin & mesin' };
+/* Pratinjau yang dibuka dan hapus yang menunggu ketukan kedua. */
+let lihat = null, yakin = '';
 let saya, tab = 'undangan', data = null, galat = '', sibuk = false, rahasia = null, app;
 export const pasang = a => { app = a; };
 
@@ -20,6 +24,14 @@ const muatData = async () => {
   const nama = ['undangan', 'domain', 'pengguna', 'staf'];
   const isi = await Promise.all(nama.map(n => saya.data.daftar(n)));
   data = Object.fromEntries(nama.map((n, i) => [n, isi[i].sort((a, b) => a.id.localeCompare(b.id))]));
+  /* Terpisah: bila aturan Firestore yang baru belum dipasang, tab lain tetap bisa dipakai. */
+  data.laporan = await saya.data.daftar('laporan').then(l => l.sort((a, b) => b.id.localeCompare(a.id)), () => null);
+};
+const pratinjau = () => {
+  const l = olahLaporan(lihat.l);
+  return `<section class="pratinjau" aria-label="Pratinjau laporan ${esc(l.id)}"><h2>Pratinjau ${esc(l.id)} (${l.status})</h2><p class="lead">${esc(l.ringkasan)}</p>
+   ${lihat.mutu.length ? `<div class="remind"><b>Catatan mutu data (hanya admin)</b><ul>${lihat.mutu.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+   <h3>Dilihat guru</h3>${bagianGuru(l)}<h3 style="margin-top:32px">Dilihat peneliti</h3>${bagianPeneliti(l)}</section>`;
 };
 
 /* Satu tindakan pada satu waktu; daftar dimuat ulang setelahnya. */
@@ -72,14 +84,23 @@ const bagian = {
         aktif ? tombol('cabut', p.email, 'Cabut akses', 'danger sm') : tombol('aktifkan', p.email, 'Beri akses lagi'));
     }), 'Belum ada yang masuk.')}`;
   },
+  laporan: () => (data.laporan === null ? '<p>Laporan belum bisa dibaca. Pasang firestore.rules yang baru di Firebase console, lalu muat ulang.</p>'
+    : `<p>Draf dibuat oleh tugas terjadwal. Baca dulu seluruhnya sebelum menerbitkan: pastikan tidak ada nama orang atau sekolah, klaim berlebihan, atau saran yang tidak pantas.</p>
+    ${daftar(data.laporan.map(l => baris(l.id, `${l.status === 'terbit' ? 'Terbit' : 'Draf'} · ${l.jumlah} isian`,
+      tombol('pratinjau', l.id, lihat?.l.id === l.id ? 'Tutup' : 'Pratinjau')
+      + (l.status === 'terbit' ? tombol('tarikLaporan', l.id, 'Tarik') : tombol('terbitkan', l.id, 'Terbitkan', 'sm'))
+      + tombol('hapusLaporan', l.id, yakin === l.id ? 'Ketuk lagi untuk menghapus' : 'Hapus', 'danger sm'))), 'Belum ada laporan.')}
+    ${lihat ? pratinjau() : ''}
+    <h2>Data uji</h2><p>Dua belas isian karangan untuk mencoba tugas terjadwal. Hapus lagi sebelum guru mulai menyumbang, agar tidak tercampur.</p>
+    <div class="ctrl">${tombol('isiUji', '', 'Isi 12 data uji')}${tombol('hapusUji', '', 'Hapus data uji', 'danger sm')}</div>`),
   staf: () => `${rahasia ? `<div class="remind" role="status"><b>Salin sekarang. Kata sandi ini hanya tampil sekali.</b><code>RPACED_EMAIL=${esc(rahasia.email)}<br>RPACED_SANDI=${esc(rahasia.sandi)}</code><div class="ctrl">${tombol('salinRahasia', '', 'Salin kredensial')}${tombol('tutupRahasia', '', 'Sudah disimpan')}</div></div>` : ''}
-    <form id="admStaf"><fieldset class="field"><legend>Jenis akun</legend><label><input type="radio" name="admJenis" value="mesin" checked> Mesin (hanya mengelola undangan)</label><label><input type="radio" name="admJenis" value="admin"> Admin (akses penuh)</label></fieldset>
+    <form id="admStaf"><fieldset class="field"><legend>Jenis akun</legend><label><input type="radio" name="admJenis" value="mesin" checked> Mesin (hanya mengelola undangan)</label><label><input type="radio" name="admJenis" value="analis"> Analis (hanya membuat draf laporan)</label><label><input type="radio" name="admJenis" value="admin"> Admin (akses penuh)</label></fieldset>
     ${bidang('admNama', 'Nama', 'maxlength="60" placeholder="misalnya: Sistem sekolah"')}
     ${bidang('admEmailBaru', 'Email (hanya untuk admin)', 'type="email" autocomplete="off"')}
     <div class="ctrl"><button type="submit">Buat akun</button></div></form>
     <h2>Akun admin dan mesin</h2>${daftar(data.staf.map(s => baris(s.nama || s.email || s.id, [s.jenis, s.aktif ? 'Aktif' : 'Nonaktif', s.email].filter(Boolean).join(' · '),
       s.id === saya.uid ? '<span class="pill">Anda</span>'
-        : (s.jenis === 'mesin' && s.aktif ? tombol('gantiKunci', s.id, 'Ganti kredensial') : '') + (s.jenis === 'admin' && s.email ? tombol('aturUlang', s.email, 'Kirim atur ulang sandi') : '') + tombol('saklarStaf', s.id, s.aktif ? 'Nonaktifkan' : 'Aktifkan', s.aktif ? 'danger sm' : 'ghost sm'))), '')}`
+        : (s.jenis !== 'admin' && s.aktif ? tombol('gantiKunci', s.id, 'Ganti kredensial') : '') + (s.jenis === 'admin' && s.email ? tombol('aturUlang', s.email, 'Kirim atur ulang sandi') : '') + tombol('saklarStaf', s.id, s.aktif ? 'Nonaktifkan' : 'Aktifkan', s.aktif ? 'danger sm' : 'ghost sm'))), '')}`
 };
 
 export function admin() {
@@ -95,7 +116,7 @@ async function buatStaf(jenis, nama, email) {
   const sandi = sandiAcak();
   const uid = await buatAkun(email, sandi);
   await saya.data.stafBaru(saya.uid, uid, { jenis, nama, email });
-  if (jenis === 'mesin') rahasia = { email, sandi };
+  if (jenis !== 'admin') rahasia = { email, sandi };
   else await aturUlangSandi(email);
 }
 const AKSI = {
@@ -107,6 +128,22 @@ const AKSI = {
     if (!email) { galat = 'Isi email admin dulu.'; app.segar(); return; }
     try { await aturUlangSandi(email); toast('Bila email terdaftar, tautan atur ulang sudah dikirim.'); } catch (e) { galat = pesanGalatMasuk(e); app.segar(); }
   },
+  pratinjau: async id => {
+    if (lihat?.l.id === id) { lihat = null; app.segar(); return; }
+    const c = await saya.data.catatanLaporan(id).catch(() => null);
+    lihat = { l: data.laporan.find(x => x.id === id), mutu: (c?.mutu || []).map(String) };
+    app.segar();
+  },
+  terbitkan: id => jalankan(() => saya.data.terbitkan(saya.uid, id), 'Laporan terbit untuk guru dan peneliti'),
+  tarikLaporan: id => jalankan(() => saya.data.tarikLaporan(id), 'Laporan ditarik menjadi draf'),
+  hapusLaporan: id => {
+    if (yakin !== id) { yakin = id; app.segar(); return; }
+    yakin = '';
+    lihat = null;
+    return jalankan(() => saya.data.hapusLaporan(id), 'Laporan dihapus');
+  },
+  isiUji: async () => { const { DATA_UJI } = await import('../datauji.js'); return jalankan(() => saya.data.isiUji(DATA_UJI), 'Data uji terisi'); },
+  hapusUji: async () => { const { DATA_UJI } = await import('../datauji.js'); return jalankan(() => saya.data.hapusUji(DATA_UJI.length), 'Data uji dihapus'); },
   salinPesan: email => salin(pesanUndangan(email)),
   cabut: email => jalankan(() => saya.data.aturUndangan(saya.uid, email, false), 'Akses dicabut'),
   aktifkan: email => jalankan(() => saya.data.aturUndangan(saya.uid, email, true), 'Akses diberikan lagi'),
@@ -114,7 +151,7 @@ const AKSI = {
   saklarStaf: id => { const s = data.staf.find(x => x.id === id); return jalankan(() => saya.data.aktifkanStaf(s, !s.aktif), s.aktif ? 'Akun dinonaktifkan' : 'Akun diaktifkan'); },
   gantiKunci: id => {
     const s = data.staf.find(x => x.id === id);
-    return jalankan(async () => { await buatStaf('mesin', s.nama, emailMesin(s.nama)); await saya.data.aktifkanStaf(s, false); }, 'Kredensial baru dibuat, yang lama dinonaktifkan');
+    return jalankan(async () => { await buatStaf(s.jenis, s.nama, emailMesin(s.nama)); await saya.data.aktifkanStaf(s, false); }, 'Kredensial baru dibuat, yang lama dinonaktifkan');
   },
   aturUlang: email => jalankan(() => aturUlangSandi(email), 'Tautan atur ulang dikirim'),
   salinRahasia: () => salin(`RPACED_EMAIL=${rahasia.email}\nRPACED_SANDI=${rahasia.sandi}`),
@@ -145,10 +182,10 @@ const KIRIM = {
   },
   async admStaf() {
     const jenis = $('input[name=admJenis]:checked').value, nama = $('#admNama').value.trim();
-    const email = jenis === 'mesin' ? emailMesin(nama) : $('#admEmailBaru').value.trim().toLowerCase();
+    const email = jenis !== 'admin' ? emailMesin(nama) : $('#admEmailBaru').value.trim().toLowerCase();
     if (!nama) { toast('Nama akun belum diisi'); return; }
     if (!uraikanEmail(email).sah.length) { toast('Isi email admin yang benar'); return; }
-    await jalankan(() => buatStaf(jenis, nama, email), jenis === 'mesin' ? 'Akun mesin dibuat' : 'Admin dibuat. Email atur kata sandi dikirim.');
+    await jalankan(() => buatStaf(jenis, nama, email), jenis !== 'admin' ? 'Akun dibuat' : 'Admin dibuat. Email atur kata sandi dikirim.');
   }
 };
 

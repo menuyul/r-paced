@@ -3,6 +3,7 @@ import { S, ui } from '../store.js';
 import { aiSiap } from '../ai.js';
 import { esc, terisi } from '../util.js';
 import { halaman, labelContoh, loading } from './umum.js';
+import { kartuLaporan, kotakSumbangan } from './bersama.js';
 
 export const jump = (w, nama, cur, res = '') => `<nav class="jump" aria-label="Lompat ke langkah">${nama.map((n, i) => `<button type="button" class="jb ${i === cur ? 'cur' : ''}" data-aksi="langkah" data-arg="${w}:${i}" ${i === cur ? 'aria-current="step"' : ''}>${i + 1}. ${esc(n)}</button>`).join('')}${res}</nav>`;
 export const sisiGuru = () => `<h2 style="font-size:21px">Isian Anda</h2><ul class="tick">${GSTEPS.map(s => { const y = terisi(S.g.t, s.k); return `<li><span class="dot" style="background:${y ? 'var(--sch)' : 'var(--line)'}"></span>${esc(s.t)}<span class="mut small">${y ? 'terisi' : 'belum'}</span></li>`; }).join('')}</ul>
@@ -19,6 +20,7 @@ export const beranda = () => {
    <article class="hcard wide mine"><span class="k">Peta pace saya</span>${kartu}</article>
    <article class="hcard"><span class="k">Isian saya</span><h2>${n} dari ${GSTEPS.length} terisi</h2><ul class="flow6">${GSTEPS.map(x => `<li><span class="dot" style="background:${terisi(S.g.t, x.k) ? 'var(--sch)' : 'var(--line)'}"></span>${esc(x.t)}<span class="small mut">${terisi(S.g.t, x.k) ? 'terisi' : 'belum'}</span></li>`).join('')}</ul></article>
    <article class="hcard"><span class="k">Pengingat</span><h2>AI membantu, Anda yang memutuskan</h2><p style="margin:0">Periksa kebenaran jawaban AI, sesuaikan dengan siswa Anda, dan tahan bila belum tepat. Pace yang baik adalah pace yang sesuai, bukan yang paling cepat.</p></article>
+   ${kotakSumbangan('hcard wide')}${kartuLaporan()}
   </div></div></section>`);
 };
 

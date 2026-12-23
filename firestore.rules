@@ -17,6 +17,8 @@ service cloud.firestore {
     }
     function admin() { return staf('admin'); }
     function pengelola() { return staf('admin') || staf('mesin'); }
+    // Analis: akun tugas terjadwal Claude. Hanya boleh membuat draf laporan.
+    function analis() { return staf('analis'); }
 
     // Pengguna: Google dengan email terverifikasi, diundang atau berdomain yang diizinkan.
     // Undangan yang dicabut mengalahkan izin domain. Dipakai juga untuk data isian kelak.
@@ -71,13 +73,52 @@ service cloud.firestore {
       allow delete: if admin() || (masuk() && request.auth.uid == uid);
     }
 
+    // Salinan isian yang disumbangkan guru untuk laporan bersama. Lewat aplikasi hanya pemiliknya yang membaca.
+    function teksSah(d, k) { return d.get(k, '') is string && d.get(k, '').size() <= 1500; }
+    function isianSah(d) {
+      return d.keys().hasOnly(['dc', 'dp', 'pld', 'ses', 'need', 'urut', 'diperbarui'])
+        && teksSah(d, 'dc') && teksSah(d, 'dp') && teksSah(d, 'pld') && teksSah(d, 'ses') && teksSah(d, 'need')
+        && d.urut is int && d.diperbarui == request.time;
+    }
+    match /kontribusi/{uid} {
+      allow get: if masuk() && request.auth.uid == uid;
+      allow create, update: if isianSah(request.resource.data)
+        && ((berizin() && request.auth.uid == uid) || (admin() && uid.matches('uji-[0-9]{2}')));
+      // Menarik kontribusi selalu boleh, juga setelah akses dicabut.
+      allow delete: if admin() || (masuk() && request.auth.uid == uid);
+    }
+
+    // Laporan bersama: dibuat sebagai draf oleh analis, diterbitkan oleh admin.
+    match /laporan/{id} {
+      allow read: if admin() || (berizin() && resource.data.status == 'terbit');
+      allow create: if analis() && id.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.keys().hasOnly(['status', 'jumlah', 'dibuatPada', 'ringkasan', 'guru', 'peneliti'])
+        && request.resource.data.status == 'draf'
+        && request.resource.data.jumlah is int && request.resource.data.jumlah >= 10 && request.resource.data.jumlah <= 150
+        && request.resource.data.dibuatPada == request.time
+        && request.resource.data.ringkasan is string && request.resource.data.ringkasan.size() <= 1200
+        && request.resource.data.guru is map && request.resource.data.peneliti is map;
+      allow update: if admin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'diterbitkanPada', 'diterbitkanOleh'])
+        && request.resource.data.status in ['draf', 'terbit'];
+      allow delete: if admin();
+
+      // Catatan mutu data, khusus admin.
+      match /admin/{dok} {
+        allow read, delete: if admin();
+        allow create: if analis() && dok == 'catatan'
+          && request.resource.data.keys().hasOnly(['mutu'])
+          && request.resource.data.mutu is list && request.resource.data.mutu.size() <= 10;
+      }
+    }
+
     match /staf/{uid} {
       allow get: if admin() || (masuk() && provider() == 'password' && request.auth.uid == uid);
       allow list: if admin();
       // Admin tidak bisa mengubah dirinya sendiri, agar tidak terkunci di luar.
       allow create, update: if admin() && request.auth.uid != uid
         && request.resource.data.keys().hasOnly(['jenis', 'nama', 'email', 'aktif', 'dibuatOleh', 'dibuatPada'])
-        && request.resource.data.jenis in ['admin', 'mesin']
+        && request.resource.data.jenis in ['admin', 'mesin', 'analis']
         && request.resource.data.nama is string && request.resource.data.nama.size() <= 60
         && request.resource.data.aktif is bool;
       allow delete: if admin() && request.auth.uid != uid;

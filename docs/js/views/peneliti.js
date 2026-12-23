@@ -5,6 +5,7 @@ import { milikSaya, topikAktif } from '../rencana.js';
 import { batasPekan, batasSatuan, fmtTgl, kemajuan, labelPeriode, pekanPerFase, semuaPekan, seninDepan, teksPilar, tglMulai, tglSelesai } from '../olah.js';
 import { esc, terisi, tglPanjang } from '../util.js';
 import { halaman, labelContoh, loading } from './umum.js';
+import { kartuLaporan } from './bersama.js';
 import { jump } from './guru.js';
 
 const WARNA = ['--soc', '--sch', '--tea', '--cls'];
@@ -47,6 +48,7 @@ export const beranda = () => {
     <div class="ctrl" style="margin-top:auto"><a class="btn" href="${nx[1]}">${nx[3]}</a>${r.paham ? '<a class="btn ghost" href="#peneliti">Ubah profil</a>' : ''}</div></article>
    <article class="hcard"><span class="k">Rencana tersimpan</span><h2>${rencana.length ? rencana.length + ' rencana topik' : 'Belum ada'}</h2>
     ${rencana.length ? `<ul class="plist">${rencana.map(([k, p]) => { const gi = p.role?.integrasi; return `<li><span><b>${esc(k.slice(k.indexOf(':') + 1))}</b><br><span class="small mut">${gi ? `Pilar ${gi.utama} · ${PILAR[gi.utama][0]}` : 'Belum ada pilar'}${p.roadmap.demo ? ' · contoh' : ''}${m?.key === k ? ' · <b class="mine-tag">penelitian saya</b>' : ''}</span></span><button type="button" class="sm ghost" data-aksi="bukaRencana" data-arg="${esc(k)}">Buka</button></li>`; }).join('')}</ul>` : '<p style="margin:0" class="mut">Rencana setiap topik yang Anda buka tersimpan di sini, jadi berganti topik tidak menghapus pekerjaan Anda.</p>'}</article>
+  ${kartuLaporan()}
   </div></div></section>`);
 };
 

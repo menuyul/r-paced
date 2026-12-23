@@ -1,9 +1,10 @@
-import { VERSI } from '../config.js';
+import { VERSI, KONTRIBUSI_AKTIF, NOMOR_ETIK, LAMA_SIMPAN } from '../config.js';
 import { ARAH, PILAR, PRIN } from '../model.js';
 import { S, ui } from '../store.js';
 import { esc } from '../util.js';
 import { bisaPasang, terpasang, iosSafari } from '../pwa.js';
 import { diagram, infoPanel, motionLogo } from './gambar.js';
+import { kotakSumbangan } from './bersama.js';
 
 export const BRAND = '<i aria-hidden="true"><b style="background:var(--soc)"></b><b style="background:var(--sch)"></b><b style="background:var(--tea)"></b><b style="background:var(--cls)"></b></i>R-PACED';
 const ikon = d => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -43,7 +44,7 @@ export const depan = () => `<main class="gate" id="isi">
   <p class="mut">Khusus yang sudah diundang. Pilih peran, lalu masuk dengan email Google yang didaftarkan.</p>
   ${peran()}
   <button type="submit" style="width:100%;justify-content:center;margin-top:14px">Masuk dengan Google</button>
-  <p class="small mut" style="margin:10px 0 0">Google memberikan nama, email, foto, dan ID akun ke layanan Firebase. Isian Anda tidak dikirim.</p>
+  <p class="small mut" style="margin:10px 0 0">Google memberikan nama, email, foto, dan ID akun ke layanan Firebase. Isian Anda tidak dikirim${KONTRIBUSI_AKTIF ? ', kecuali bila Anda memilih menyumbangkannya' : ''}.</p>
   <div class="alt"><a href="#tentang">Apa itu R-PACED?</a><a href="#tentang-data">Tentang data</a><a href="#admin">Masuk sebagai admin</a></div>
  </form></section></main>`;
 
@@ -85,9 +86,10 @@ export const tentangData = () => halaman('tentang-data', `<div class="wrap" styl
  <div class="scroll"><table><tbody>
   <tr><th scope="row">Apa yang disimpan</th><td>Di perangkat: nama panggilan, peran, email, ID akun, isian, dan rencana. Di server (Google Firestore, Jakarta): email yang diundang beserta catatan admin, serta nama, email, peran, dan waktu terakhir masuk Anda.</td></tr>
   <tr><th scope="row">Akun Google</th><td>Hanya untuk masuk. Nama, email, foto profil, dan ID akun disimpan oleh Google Firebase Authentication, yang juga mencatat alamat IP. Admin R-PACED bisa melihat daftar akun, tetapi tidak isiannya. Anda bisa menghapus akun di menu Akun.</td></tr>
-  <tr><th scope="row">Di mana</th><td>Di penyimpanan browser perangkat ini. Isian tidak dikirim ke server mana pun, dan pembuat situs tidak bisa melihatnya.</td></tr>
+  ${KONTRIBUSI_AKTIF ? `<tr><th scope="row">Sumbangan isian (pilihan)</th><td>Hanya bila guru mencentang persetujuan: salinan lima isian disimpan di Google Firestore (Jakarta) dengan ID akun, tanpa nama dan email. Seminggu sekali isian itu diproses oleh Claude (Anthropic, di luar Indonesia) menjadi laporan gabungan yang ditinjau peneliti sebelum terbit. Pemilik proyek bisa melihat salinan itu. Disimpan ${esc(LAMA_SIMPAN)}, atau sampai ditarik. Menarik sumbangan tidak mengubah laporan yang sudah terbit. Persetujuan etik: ${esc(NOMOR_ETIK)}.</td></tr>` : ''}
+  <tr><th scope="row">Di mana</th><td>Di penyimpanan browser perangkat ini. ${KONTRIBUSI_AKTIF ? 'Isian tidak dikirim ke server, kecuali salinan yang Anda pilih untuk disumbangkan.' : 'Isian tidak dikirim ke server mana pun, dan pembuat situs tidak bisa melihatnya.'}</td></tr>
   <tr><th scope="row">Siapa yang bisa melihat</th><td>Siapa pun yang memakai browser yang sama. Bila perangkat dipakai bersama, hapus data setelah selesai.</td></tr>
-  <tr><th scope="row">Yang keluar dari perangkat</th><td>Kata kunci topik, hanya saat Anda menekan "Cari rujukan dasar" (dikirim ke Crossref) atau membuka pencarian web. Saat masuk, aplikasi memuat kode dari Google dan memeriksa akses Anda di server. Penyedia hosting (GitHub) mencatat kunjungan seperti situs pada umumnya.</td></tr>
+  <tr><th scope="row">Yang keluar dari perangkat</th><td>Kata kunci topik, hanya saat Anda menekan "Cari rujukan dasar" (dikirim ke Crossref) atau membuka pencarian web. ${KONTRIBUSI_AKTIF ? 'Salinan isian, hanya bila guru menyumbangkannya. ' : ''}Saat masuk, aplikasi memuat kode dari Google dan memeriksa akses Anda di server. Penyedia hosting (GitHub) mencatat kunjungan seperti situs pada umumnya.</td></tr>
   <tr><th scope="row">Berapa lama</th><td>Isian: sampai Anda menghapusnya, atau browser membersihkan data situs. Akun dan profil: sampai Anda menghapus akun. Email di daftar undangan disimpan sampai dihapus admin.</td></tr>
   <tr><th scope="row">Dasar hukum dan etik</th><td>UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi. Aplikasi ini belum mengumpulkan data penelitian. Halaman ini akan diperbarui sebelum isian disimpan secara daring.</td></tr>
  </tbody></table></div>
@@ -105,6 +107,7 @@ export const akun = () => {
   <section class="set"><h2>Profil</h2><form id="fNama"><div class="field"><label for="anama">Nama panggilan</label><input id="anama" maxlength="60" autocomplete="nickname" value="${esc(S.user.name)}"></div><button type="submit" class="ghost">Simpan nama</button></form></section>
   <section class="set"><h2>Peran</h2><p>Anda masuk sebagai <b>${S.user.role}</b>. Isian guru dan peneliti disimpan terpisah.</p><button type="button" class="ghost" data-aksi="gantiPeran" data-arg="${lain}">Ganti ke akun ${lain}</button></section>
   <section class="set"><h2>Pasang di perangkat</h2>${pasang}</section>
+  ${kotakSumbangan('set')}
   <section class="set"><h2>Data saya</h2><p>Isian hanya ada di browser ini. <a href="#tentang-data">Baca tentang data</a></p><div class="ctrl" style="margin-top:0"><button type="button" class="ghost" data-aksi="unduhData">Unduh data saya</button><button type="button" class="danger" data-aksi="hapusData">Hapus data saya</button></div></section>
   <section class="set"><h2>Keluar</h2><p>Isian tetap tersimpan di perangkat ini dan muncul lagi saat Anda masuk${S.user.uid ? ' dengan akun yang sama' : ''}.</p><button type="button" class="ghost" data-aksi="keluar">Keluar</button></section>
   ${S.user.uid ? '<section class="set"><h2>Hapus akun</h2><p>Menghapus akun R-PACED Anda dan isiannya di browser ini.</p><button type="button" class="danger" data-aksi="hapusAkun">Hapus akun</button></section>' : ''}

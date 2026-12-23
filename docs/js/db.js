@@ -17,7 +17,21 @@ export function sambungan(f, db) {
     return f.setDoc(ref('undangan', email), { aktif, catatan: catatan || '', dibuatOleh: oleh, dibuatPada: f.serverTimestamp() });
   }
 
+  const laporanTerbit = async () => (await f.getDocs(f.query(f.collection(db, 'laporan'), f.where('status', '==', 'terbit'))))
+    .docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => b.id.localeCompare(a.id));
+  const idUji = i => `uji-${String(i + 1).padStart(2, '0')}`;
+
   return {
+    kontribusiSaya: uid => ambil('kontribusi', uid),
+    bagikan: (uid, isian) => f.setDoc(ref('kontribusi', uid), { ...isian, urut: Date.now(), diperbarui: f.serverTimestamp() }),
+    tarik: uid => f.deleteDoc(ref('kontribusi', uid)),
+    isiUji: daftarIsian => Promise.all(daftarIsian.map((x, i) => f.setDoc(ref('kontribusi', idUji(i)), { ...x, urut: i + 1, diperbarui: f.serverTimestamp() }))),
+    hapusUji: jumlah => Promise.all(Array.from({ length: jumlah }, (_, i) => f.deleteDoc(ref('kontribusi', idUji(i))))),
+    laporanTerbit,
+    catatanLaporan: id => ambil('laporan', id, 'admin', 'catatan'),
+    terbitkan: (oleh, id) => f.updateDoc(ref('laporan', id), { status: 'terbit', diterbitkanOleh: oleh, diterbitkanPada: f.serverTimestamp() }),
+    tarikLaporan: id => f.updateDoc(ref('laporan', id), { status: 'draf' }),
+    hapusLaporan: async id => { await f.deleteDoc(ref('laporan', id, 'admin', 'catatan')); await f.deleteDoc(ref('laporan', id)); },
     cekIzin,
     aturUndangan,
     daftar,

@@ -2,7 +2,7 @@
    - Google (pengguna), hanya bila diundang atau domainnya diizinkan;
    - email dan kata sandi (admin), pada instance terpisah dengan sesi per tab.
    SDK baru dimuat saat diperlukan. Izin yang sebenarnya ditegakkan oleh firestore.rules. */
-import { FIREBASE } from './config.js';
+import { FIREBASE, KONTRIBUSI_AKTIF } from './config.js';
 import { sambungan } from './db.js';
 
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1';
@@ -74,6 +74,13 @@ export async function keluarGoogle() {
   await m.a.signOut(utama.auth);
 }
 
+/* Akses data atas nama pengguna yang sedang masuk. null bila tidak ada sesi Google untuk uid ini. */
+export async function dataSaya(uid) {
+  await siapkan();
+  await utama.auth.authStateReady();
+  return utama.auth.currentUser?.uid === uid ? utama.data : null;
+}
+
 /* Firebase meminta login yang masih baru sebelum akun boleh dihapus. */
 export async function hapusAkunGoogle(uid) {
   if (!utama) await siapkan();
@@ -81,6 +88,8 @@ export async function hapusAkunGoogle(uid) {
   const u = utama.auth.currentUser;
   if (u?.uid !== uid) throw galat('sesi');
   await m.a.reauthenticateWithPopup(u, google());
+  /* Sumbangan isian harus hilang bersama akunnya; bila gagal saat fitur aktif, akun tidak dihapus. */
+  await utama.data.tarik(uid).catch(e => { if (KONTRIBUSI_AKTIF) throw e; console.warn('Sumbangan belum terhapus:', e.code); });
   await utama.data.hapusPengguna(uid).catch(e => console.warn('Catatan profil belum terhapus:', e.code));
   await m.a.deleteUser(u);
 }

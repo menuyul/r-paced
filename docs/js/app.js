@@ -10,6 +10,7 @@ import * as R from './rencana.js';
 import * as umum from './views/umum.js';
 import * as guru from './views/guru.js';
 import * as pen from './views/peneliti.js';
+import * as bersama from './views/bersama.js';
 import { infoPanel } from './views/gambar.js';
 import { mulaiPwa, pasang } from './pwa.js';
 
@@ -29,6 +30,7 @@ const RUTE = {
   peneliti: [pen.isian, 'Rancang penelitian', 'peneliti'],
   'peneliti-analisis': [pen.analisis, 'Analisis penelitian', 'peneliti'],
   'peneliti-rencana': [pen.rencana, 'Rencana penelitian', 'peneliti'],
+  laporan: [bersama.laporan, 'Laporan bersama', '*'],
   admin: [() => (adm ? adm.admin() : umum.loading('Memuat halaman admin…')), 'Kelola pengguna'],
   dev: [() => (bolehDev && dev ? dev.dev() : umum.loading('Memeriksa akses…')), 'Menu developer']
 };
@@ -62,6 +64,7 @@ function render() {
     const j = $('main h1');
     if (j && h !== 'depan') { j.tabIndex = -1; j.focus({ preventScroll: true }); }
   } else if (fokus) document.getElementById(fokus)?.focus({ preventScroll: true });
+  if (S.user?.uid && /beranda|akun|laporan/.test(h)) bersama.muat();
   if (h === 'admin' && pindah) muatAdmin();
   if (h === 'dev') muatDev(pindah);
 }
@@ -271,6 +274,8 @@ const AKSI = {
   hapusAkun: () => $('#dlgHapusAkun').showModal(),
   batalHapusAkun: () => $('#dlgHapusAkun').close(),
   yaHapusAkun: hapusAkun,
+  bagikan: () => bersama.bagikan(),
+  tarikSumbangan: () => bersama.tarik(),
   gantiPeran: p => { S.user.role = p; save(); go(p + '-beranda'); },
   langkah: a => { const [w, i] = a.split(':'); S[w].step = +i; save(); render(); scrollTo(0, 0); },
   langkahKe: a => { const [w, i] = a.split(':'); S[w].step = +i; save(); go(w === 'g' ? 'guru' : 'peneliti'); },
