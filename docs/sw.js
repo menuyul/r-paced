@@ -1,5 +1,5 @@
 /* Dibuat oleh tools/buat-sw.mjs. Jangan disunting langsung. */
-const CACHE = 'rpaced-66f11e42cb79';
+const CACHE = 'rpaced-542f99b1431e';
 const BERKAS = [
  "./",
  "css/admin.css",

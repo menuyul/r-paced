@@ -428,7 +428,11 @@ const KIRIM = {
     if (aiSiap()) tahap(1);
   }
 };
-document.addEventListener('submit', e => { e.preventDefault(); KIRIM[e.target.id]?.(); });
+document.addEventListener('submit', e => {
+  if (e.target.getAttribute('method') === 'dialog') return; // membatalkannya membuat dialog tidak bisa ditutup
+  e.preventDefault();
+  KIRIM[e.target.id]?.();
+});
 
 /* ---------- mulai ---------- */
 addEventListener('hashchange', render);
