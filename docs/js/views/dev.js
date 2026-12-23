@@ -12,7 +12,7 @@ const DEVKEY='rpaced-dev-notes';
 let DEV={sel:null,n:{},col:[]};try{const d=JSON.parse(localStorage.getItem(DEVKEY)||'null');if(d&&typeof d.n==='object')DEV=Object.assign(DEV,d)}catch(e){}
 const devSave=()=>{try{localStorage.setItem(DEVKEY,JSON.stringify(DEV))}catch(e){}};
 const DN={
- depan:{l:'Halaman depan (masuk)',lane:'u',route:'depan',role:null,isi:'Logo R-PACED bergerak, nama panggilan, pilihan peran Guru atau Peneliti. Mode coba tanpa kata sandi.'},
+ depan:{l:'Halaman depan (masuk)',lane:'u',route:'depan',role:null,isi:'Logo R-PACED bergerak, nama panggilan, pilihan peran Guru atau Peneliti. Masuk dengan Google, hanya yang diundang.'},
  'g-tentang':{l:'Tentang R-PACED (guru)',lane:'g',route:'guru-tentang',role:'guru',isi:'Pengantar khusus guru, diagram model, lima prinsip.'},
  'p-tentang':{l:'Tentang R-PACED (peneliti)',lane:'p',route:'peneliti-tentang',role:'peneliti',isi:'Pengantar khusus peneliti, diagram model, enam pilar, lima arah Tabel 4.19, lima prinsip.'},
  'g-home':{l:'Beranda guru',lane:'g',route:'guru-beranda',role:'guru',isi:'Sapaan, kartu peta pace, status isian, pengingat M1.'},

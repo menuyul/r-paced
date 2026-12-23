@@ -1,12 +1,11 @@
 import { VERSI } from '../config.js';
-import { authAktif } from '../auth.js';
 import { ARAH, PILAR, PRIN } from '../model.js';
 import { S, ui } from '../store.js';
 import { esc } from '../util.js';
 import { bisaPasang, terpasang, iosSafari } from '../pwa.js';
 import { diagram, infoPanel, motionLogo } from './gambar.js';
 
-const BRAND = '<i aria-hidden="true"><b style="background:var(--soc)"></b><b style="background:var(--sch)"></b><b style="background:var(--tea)"></b><b style="background:var(--cls)"></b></i>R-PACED';
+export const BRAND = '<i aria-hidden="true"><b style="background:var(--soc)"></b><b style="background:var(--sch)"></b><b style="background:var(--tea)"></b><b style="background:var(--cls)"></b></i>R-PACED';
 const ikon = d => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const IK = {
   beranda: ikon('<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'),
@@ -37,24 +36,15 @@ const peran = () => `<fieldset class="field" style="border:0;padding:0;margin:0 
     <label><input type="radio" name="mrole" value="peneliti"><span class="ic" style="background:var(--soc)"></span><span>Peneliti<small>Rancang penelitian</small></span></label>
    </div></fieldset>
   <div class="err" id="merr" role="alert"></div>`;
-const panggilan = () => `<div class="field"><label for="mnama">Nama panggilan</label><input id="mnama" autocomplete="nickname" maxlength="60" value="${esc(S.user?.name || '')}" aria-describedby="merr"></div>`;
-const penuh = 'style="width:100%;justify-content:center;margin-top:14px"';
-
 export const depan = () => `<main class="gate" id="isi">
  <section class="stage" aria-label="R-PACED">${motionLogo()}<p class="wm">R-PACED</p><p class="tg">Teachers' Pedagogical Transformation at the Pace of Society</p></section>
  <section class="panel"><form id="fMasuk" novalidate>
   <h1 style="font-size:clamp(28px,4vw,38px)">Mulai</h1>
-  ${authAktif() ? `<p class="mut">Pilih peran, lalu masuk. Versi uji coba: isian Anda hanya disimpan di perangkat ini.</p>
+  <p class="mut">Khusus yang sudah diundang. Pilih peran, lalu masuk dengan email Google yang didaftarkan.</p>
   ${peran()}
-  <button type="button" data-aksi="masukGoogle" ${penuh}>Masuk dengan Google</button>
-  <p class="small mut" style="margin:10px 0 24px">Saat Anda masuk, Google memberikan nama, email, foto, dan ID akun ke layanan Firebase. Isian Anda tidak dikirim.</p>
-  ${panggilan()}
-  <button type="submit" class="ghost" ${penuh}>Coba tanpa akun</button>`
-    : `<p class="mut">Versi uji coba, tanpa kata sandi. Isian Anda hanya disimpan di perangkat ini.</p>
-  ${panggilan()}
-  ${peran()}
-  <button type="submit" ${penuh}>Masuk ke ruang kerja</button>`}
-  <div class="alt"><a href="#tentang">Apa itu R-PACED?</a><a href="#tentang-data">Tentang data</a></div>
+  <button type="submit" style="width:100%;justify-content:center;margin-top:14px">Masuk dengan Google</button>
+  <p class="small mut" style="margin:10px 0 0">Google memberikan nama, email, foto, dan ID akun ke layanan Firebase. Isian Anda tidak dikirim.</p>
+  <div class="alt"><a href="#tentang">Apa itu R-PACED?</a><a href="#tentang-data">Tentang data</a><a href="#admin">Masuk sebagai admin</a></div>
  </form></section></main>`;
 
 /* ---------- tentang ---------- */
@@ -91,14 +81,14 @@ export const tentang = p => halaman(p ? `${p}-tentang` : 'tentang', p === 'penel
 
 /* ---------- data dan akun ---------- */
 export const tentangData = () => halaman('tentang-data', `<div class="wrap" style="max-width:820px">
- <h1>Tentang data</h1><p class="lead">Di versi uji coba ini, semua yang Anda tulis hanya ada di browser perangkat ini, juga bila Anda masuk dengan Google.</p>
+ <h1>Tentang data</h1><p class="lead">Di versi uji coba ini, isian Anda hanya ada di browser perangkat ini.</p>
  <div class="scroll"><table><tbody>
-  <tr><th scope="row">Apa yang disimpan</th><td>Nama panggilan, peran, isian, dan rencana Anda. Bila masuk dengan Google, juga email dan ID akun.</td></tr>
-  <tr><th scope="row">Akun Google (opsional)</th><td>Hanya untuk masuk. Nama, email, foto profil, dan ID akun disimpan oleh Google Firebase Authentication, yang juga mencatat alamat IP. Pembuat situs bisa melihat daftar akun, tetapi tidak isiannya. Anda bisa menghapus akun di menu Akun.</td></tr>
+  <tr><th scope="row">Apa yang disimpan</th><td>Di perangkat: nama panggilan, peran, email, ID akun, isian, dan rencana. Di server (Google Firestore, Jakarta): email yang diundang beserta catatan admin, serta nama, email, peran, dan waktu terakhir masuk Anda.</td></tr>
+  <tr><th scope="row">Akun Google</th><td>Hanya untuk masuk. Nama, email, foto profil, dan ID akun disimpan oleh Google Firebase Authentication, yang juga mencatat alamat IP. Admin R-PACED bisa melihat daftar akun, tetapi tidak isiannya. Anda bisa menghapus akun di menu Akun.</td></tr>
   <tr><th scope="row">Di mana</th><td>Di penyimpanan browser perangkat ini. Isian tidak dikirim ke server mana pun, dan pembuat situs tidak bisa melihatnya.</td></tr>
   <tr><th scope="row">Siapa yang bisa melihat</th><td>Siapa pun yang memakai browser yang sama. Bila perangkat dipakai bersama, hapus data setelah selesai.</td></tr>
-  <tr><th scope="row">Yang keluar dari perangkat</th><td>Kata kunci topik, hanya saat Anda menekan "Cari rujukan dasar" (dikirim ke Crossref) atau membuka pencarian web. Halaman masuk memuat kode dari Google. Penyedia hosting (GitHub) mencatat kunjungan seperti situs pada umumnya.</td></tr>
-  <tr><th scope="row">Berapa lama</th><td>Isian: sampai Anda menghapusnya, atau browser membersihkan data situs. Akun Google: sampai Anda menghapus akun.</td></tr>
+  <tr><th scope="row">Yang keluar dari perangkat</th><td>Kata kunci topik, hanya saat Anda menekan "Cari rujukan dasar" (dikirim ke Crossref) atau membuka pencarian web. Saat masuk, aplikasi memuat kode dari Google dan memeriksa akses Anda di server. Penyedia hosting (GitHub) mencatat kunjungan seperti situs pada umumnya.</td></tr>
+  <tr><th scope="row">Berapa lama</th><td>Isian: sampai Anda menghapusnya, atau browser membersihkan data situs. Akun dan profil: sampai Anda menghapus akun. Email di daftar undangan disimpan sampai dihapus admin.</td></tr>
   <tr><th scope="row">Dasar hukum dan etik</th><td>UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi. Aplikasi ini belum mengumpulkan data penelitian. Halaman ini akan diperbarui sebelum isian disimpan secara daring.</td></tr>
  </tbody></table></div>
  <div class="ctrl"><button type="button" class="ghost" data-aksi="unduhData">Unduh data saya</button><button type="button" class="danger" data-aksi="hapusData">Hapus data saya</button></div>
@@ -111,7 +101,7 @@ export const akun = () => {
       : iosSafari() ? '<p>Di iPhone atau iPad: ketuk tombol <b>Bagikan</b>, lalu pilih <b>Tambah ke Layar Utama</b>. Data di aplikasi terpasang terpisah dari data di Safari.</p>'
         : '<p>Buka menu browser Anda, lalu pilih <b>Pasang aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</p>';
   return halaman('akun', `<div class="wrap" style="max-width:720px"><h1>Akun</h1>
-  ${S.user.uid ? `<section class="set"><h2>Akun Google</h2><p style="overflow-wrap:anywhere">Masuk sebagai <b>${esc(S.user.email)}</b>.</p></section>` : authAktif() ? '<section class="set"><h2>Akun Google</h2><p>Anda memakai mode coba. Untuk masuk dengan Google, ketuk Keluar di bawah, lalu pilih Masuk dengan Google.</p></section>' : ''}
+  ${S.user.uid ? `<section class="set"><h2>Akun Google</h2><p style="overflow-wrap:anywhere">Masuk sebagai <b>${esc(S.user.email)}</b>.</p></section>` : '<section class="set"><h2>Pratinjau admin</h2><p>Halaman ini dibuka dari menu developer, tanpa akun pengguna.</p></section>'}
   <section class="set"><h2>Profil</h2><form id="fNama"><div class="field"><label for="anama">Nama panggilan</label><input id="anama" maxlength="60" autocomplete="nickname" value="${esc(S.user.name)}"></div><button type="submit" class="ghost">Simpan nama</button></form></section>
   <section class="set"><h2>Peran</h2><p>Anda masuk sebagai <b>${S.user.role}</b>. Isian guru dan peneliti disimpan terpisah.</p><button type="button" class="ghost" data-aksi="gantiPeran" data-arg="${lain}">Ganti ke akun ${lain}</button></section>
   <section class="set"><h2>Pasang di perangkat</h2>${pasang}</section>

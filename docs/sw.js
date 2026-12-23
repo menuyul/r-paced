@@ -1,7 +1,8 @@
 /* Dibuat oleh tools/buat-sw.mjs. Jangan disunting langsung. */
-const CACHE = 'rpaced-3547e5e5dd33';
+const CACHE = 'rpaced-66f11e42cb79';
 const BERKAS = [
  "./",
+ "css/admin.css",
  "css/app.css",
  "css/dev.css",
  "fonts/plus-jakarta-sans.woff2",
@@ -11,10 +12,12 @@ const BERKAS = [
  "icons/ikon.svg",
  "icons/maskable-512.png",
  "js/ai.js",
+ "js/akses.js",
  "js/app.js",
  "js/auth.js",
  "js/config.js",
  "js/contoh.js",
+ "js/db.js",
  "js/model.js",
  "js/olah.js",
  "js/pwa.js",
@@ -22,6 +25,7 @@ const BERKAS = [
  "js/rujukan.js",
  "js/store.js",
  "js/util.js",
+ "js/views/admin.js",
  "js/views/dev.js",
  "js/views/gambar.js",
  "js/views/guru.js",

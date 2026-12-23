@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.crossref.org https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://r-paced.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com/firebasejs/ https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.crossref.org https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; frame-src https://r-paced.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>R-PACED</title>
 <meta name="description" content="R-PACED membantu guru memetakan pace memakai AI dalam mengajar, dan membantu peneliti merancang penelitian yang terkait dengan model R-PACED.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
@@ -36,12 +36,12 @@
 </dialog>
 <dialog id="dlgHapus" aria-labelledby="hapusT">
  <h2 id="hapusT">Hapus semua data?</h2>
- <p>Isian, peta pace, dan rencana penelitian Anda di browser ini akan hilang dan tidak bisa dikembalikan. Unduh dulu bila masih diperlukan. Data akun Google dan data mode coba disimpan terpisah; yang dihapus hanya yang sedang Anda pakai.</p>
+ <p>Isian, peta pace, dan rencana penelitian Anda di browser ini akan hilang dan tidak bisa dikembalikan. Unduh dulu bila masih diperlukan. Data tiap akun disimpan terpisah; yang dihapus hanya yang sedang Anda pakai.</p>
  <div class="ctrl"><button type="button" class="ghost" data-aksi="batalHapus">Batal</button><button type="button" class="ghost" data-aksi="unduhData">Unduh data saya</button><button type="button" class="danger" data-aksi="yaHapus">Hapus data</button></div>
 </dialog>
 <dialog id="dlgSalin" aria-labelledby="salinT">
- <h2 id="salinT">Salin isian mode coba?</h2>
- <p>Di browser ini ada isian dari mode coba. Salin ke akun Anda hanya bila isian itu memang milik Anda.</p>
+ <h2 id="salinT">Salin isian yang sudah ada?</h2>
+ <p>Di browser ini ada isian yang dibuat sebelum memakai akun. Salin ke akun Anda hanya bila isian itu memang milik Anda.</p>
  <form method="dialog" class="ctrl"><button value="tidak" class="ghost">Mulai dari kosong</button><button value="ya">Salin ke akun saya</button></form>
 </dialog>
 <dialog id="dlgHapusAkun" aria-labelledby="akunT">

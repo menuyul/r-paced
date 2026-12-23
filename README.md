@@ -9,7 +9,7 @@ Situs: <https://r-paced.biz.id>
 
 ## Status
 
-Versi uji coba. Login Google lewat Firebase Authentication (aktif bila `FIREBASE` di `docs/js/config.js` terisi). Isian tetap tersimpan di browser masing-masing, terpisah per akun, dan analisis AI belum aktif. Hasil yang tampil adalah contoh dan selalu diberi label contoh. Instrumen masih dalam tahap validasi.
+Versi uji coba. Guru dan peneliti masuk dengan Google, hanya bila diundang atau domain emailnya diizinkan. Admin masuk dengan email dan kata sandi di `#admin`. Isian tetap tersimpan di browser masing-masing, terpisah per akun. Analisis AI belum aktif.
 
 ## Struktur
 
@@ -17,7 +17,9 @@ Versi uji coba. Login Google lewat Firebase Authentication (aktif bila `FIREBASE
 |---|---|
 | `docs/` | Situs yang diterbitkan GitHub Pages, tanpa proses build |
 | `docs/js/model.js` | Konstruk, prinsip, dan istilah model |
-| `docs/js/auth.js` | Login Google |
+| `docs/js/auth.js`, `db.js` | Login dan akses Firestore |
+| `docs/js/views/admin.js` | Kelola pengguna |
+| `firestore.rules` | Aturan akses di server |
 | `docs/js/olah.js` | Perhitungan waktu dan penyusunan roadmap |
 | `docs/js/views/` | Halaman |
 | `tools/buat-sw.mjs` | Pembuat service worker |
@@ -41,9 +43,26 @@ npm run siap
 
 Perintah ini menjalankan uji dan memperbarui `docs/sw.js`. Tanpa langkah ini, pengguna yang sudah memasang aplikasi tidak menerima versi baru.
 
-## Login Google
+## Akses dan pengguna
 
-Di Firebase Console, project `r-paced`: aktifkan Authentication > Sign-in method > Google; tambahkan `r-paced.biz.id` dan `localhost` di Authentication > Settings > Authorized domains; lalu salin konfigurasi aplikasi Web ke `docs/js/config.js`. Konfigurasi web bersifat publik. Berkas service account tidak pernah masuk repo.
+Penegakan ada di `firestore.rules` (bawaan tolak semua). Situsnya statis, jadi yang dilindungi adalah data di server, bukan berkas tampilan.
+
+Menyiapkan project Firebase (paket gratis):
+
+1. Firestore Database: buat dengan mode production, lokasi `asia-southeast2`.
+2. Authentication > Sign-in method: aktifkan Google dan Email/Password.
+3. Authentication > Settings > Authorized domains: `r-paced.biz.id` dan `localhost`.
+4. Authentication > Users > Add user: admin pertama. Pakai email yang berbeda dari akun Google Anda, karena masuk Google dengan email yang sama dapat menghapus kata sandinya.
+5. Firestore: buat dokumen `staf/{UID admin}` berisi `jenis` = `admin` (string), `nama` (string), `aktif` = `true` (boolean).
+6. Firestore > Rules: tempel isi `firestore.rules`, lalu Publish.
+
+Menguji aturan (perlu Java):
+
+```bash
+npx firebase-tools emulators:exec --only firestore --project demo-rpaced "node tests/aturan.emulator.mjs"
+```
+
+Akses mesin ke mesin dijelaskan di [API-MESIN.md](API-MESIN.md).
 
 ## Kutipan
 

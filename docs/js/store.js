@@ -1,5 +1,5 @@
 /* Keadaan aplikasi. Disimpan di perangkat; bentuk data dinormalkan saat dibaca. */
-/* Mode coba memakai KEY; tiap akun Google punya kunci sendiri. AKTIF menyimpan uid akun yang sedang masuk. */
+/* KEY berisi isian tanpa akun (mode coba lama); tiap akun Google punya kunci sendiri. AKTIF menyimpan uid akun yang sedang masuk. */
 const KEY = 'rpaced-v1';
 const AKTIF = 'rpaced-aktif';
 const kunci = uid => (uid ? `${KEY}:${uid}` : KEY);
@@ -21,10 +21,9 @@ export const ui = { busy: null, err: {}, node: 'm1', refs: {}, timer: null };
 export function normal(v) {
   const s = awal();
   if (!obj(v)) return s;
-  if (obj(v.user) && ['guru', 'peneliti'].includes(v.user.role)) {
-    s.user = { name: String(v.user.name || 'Pengguna'), role: v.user.role };
-    if (typeof v.user.uid === 'string' && v.user.uid) Object.assign(s.user, { uid: v.user.uid, email: String(v.user.email || '') });
-  }
+  /* Hanya akun yang punya uid yang dianggap masuk; sesi mode coba lama tidak berlaku lagi. */
+  if (obj(v.user) && ['guru', 'peneliti'].includes(v.user.role) && typeof v.user.uid === 'string' && v.user.uid)
+    s.user = { name: String(v.user.name || 'Pengguna'), role: v.user.role, uid: v.user.uid, email: String(v.user.email || '') };
   for (const k of ['g', 'r']) {
     if (!obj(v[k])) continue;
     for (const [n, bawaan] of Object.entries(s[k])) {
@@ -77,7 +76,7 @@ export function bukaAkun({ uid, nama, email }, role, salin) {
   save();
   try { localStorage.setItem(AKTIF, uid); } catch { /* penyimpanan diblokir: sesi hanya selama halaman terbuka */ }
 }
-/* Kembali ke data mode coba tanpa ada yang masuk. Data akun tetap tersimpan di kuncinya. */
+/* Kembali ke keadaan tanpa akun. Data akun tetap tersimpan di kuncinya. */
 export function tutupAkun() {
   buang(AKTIF);
   ganti(normal(baca(KEY)));

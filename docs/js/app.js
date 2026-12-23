@@ -1,7 +1,7 @@
 import { GSTEPS, ORDER, RSTEPS } from './model.js';
 import { DEMO_G, SAMPLE_GT, SAMPLE_R } from './contoh.js';
 import { S, ui, save, load, hapusSemua, cadangan, risetBaru, bukaAkun, tutupAkun, perluTanyaSalin } from './store.js';
-import { authAktif, siapkan, pantau, masukGoogle, keluarGoogle, hapusAkunGoogle, pesanGalatMasuk } from './auth.js';
+import { siapkan, pantau, masukGoogle, masihBerizin, keluarGoogle, hapusAkunGoogle, adminSaya, pesanGalatMasuk } from './auth.js';
 import { $, salin, tenang, terisi, toast, unduh } from './util.js';
 import { aiSiap, analisis, pesanGalat } from './ai.js';
 import { cariRujukan } from './rujukan.js';
@@ -14,7 +14,7 @@ import { infoPanel } from './views/gambar.js';
 import { mulaiPwa, pasang } from './pwa.js';
 
 /* ---------- rute ---------- */
-let dev = null;
+let dev = null, bolehDev = false, adm = null;
 const RUTE = {
   depan: [umum.depan, 'Mulai'],
   tentang: [() => umum.tentang(''), 'Tentang R-PACED'],
@@ -29,7 +29,8 @@ const RUTE = {
   peneliti: [pen.isian, 'Rancang penelitian', 'peneliti'],
   'peneliti-analisis': [pen.analisis, 'Analisis penelitian', 'peneliti'],
   'peneliti-rencana': [pen.rencana, 'Rencana penelitian', 'peneliti'],
-  dev: [() => (dev ? dev.dev() : umum.loading('Memuat menu developer…')), 'Menu developer']
+  admin: [() => (adm ? adm.admin() : umum.loading('Memuat halaman admin…')), 'Kelola pengguna'],
+  dev: [() => (bolehDev && dev ? dev.dev() : umum.loading('Memeriksa akses…')), 'Menu developer']
 };
 const rute = () => {
   const h = location.hash.slice(1), r = RUTE[h];
@@ -49,7 +50,7 @@ function render() {
   if (location.hash.slice(1) !== h) history.replaceState(null, '', '#' + h);
   if (pindah) berhenti();
   kini = h;
-  if (authAktif() && (h === 'depan' || S.user?.uid)) siapkan().catch(() => {}); // siap sebelum diketuk, agar popup tidak diblokir
+  if (h === 'depan' || S.user?.uid) siapkan().catch(() => {}); // siap sebelum diketuk, agar popup tidak diblokir
   const fokus = pindah ? null : document.activeElement?.id;
   let html;
   try { html = RUTE[h][0](); } catch (e) { console.error(e); html = umum.pemulihan(); }
@@ -61,6 +62,7 @@ function render() {
     const j = $('main h1');
     if (j && h !== 'depan') { j.tabIndex = -1; j.focus({ preventScroll: true }); }
   } else if (fokus) document.getElementById(fokus)?.focus({ preventScroll: true });
+  if (h === 'admin' && pindah) muatAdmin();
   if (h === 'dev') muatDev(pindah);
 }
 const go = h => { if (location.hash === '#' + h) render(); else location.hash = h; };
@@ -68,11 +70,33 @@ const go = h => { if (location.hash === '#' + h) render(); else location.hash = 
 const segar = () => { const y = scrollY; render(); scrollTo(0, y); };
 const gulir = (id, posisi = 'start') => document.getElementById(id)?.scrollIntoView({ block: posisi, behavior: tenang() ? 'auto' : 'smooth' });
 
+const muatGaya = href => {
+  const css = Object.assign(document.createElement('link'), { rel: 'stylesheet', href });
+  const siap = new Promise(ok => { css.onload = css.onerror = ok; });
+  document.head.append(css);
+  return siap;
+};
+async function muatAdmin() {
+  if (!adm) {
+    const siap = muatGaya('css/admin.css');
+    const m = await import('./views/admin.js');
+    await siap;
+    m.pasang({ segar, keluar: () => { bolehDev = false; if (!S.user?.uid) S.user = null; segar(); } });
+    adm = m;
+    render();
+  }
+  adm.buka();
+}
+/* Menu developer hanya untuk admin. Selain itu diarahkan ke halaman depan. */
 async function muatDev(pindah) {
+  if (!bolehDev) {
+    bolehDev = Boolean(await adminSaya().catch(() => null));
+    if (kini !== 'dev') return;
+    if (!bolehDev) { go(umum.homeOf()); toast('Menu developer hanya untuk admin'); return; }
+    if (dev) render();
+  }
   if (!dev) {
-    const css = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'css/dev.css' });
-    const siap = new Promise(ok => { css.onload = css.onerror = ok; });
-    document.head.append(css);
+    const siap = muatGaya('css/dev.css');
     const m = await import('./views/dev.js');
     await siap;
     m.devPasang({ render, go });
@@ -169,7 +193,7 @@ async function masuk() {
   sedangMasuk = true;
   err.textContent = '';
   try {
-    const akun = await masukGoogle();
+    const akun = await masukGoogle(role);
     const salin = perluTanyaSalin(akun.uid) && await tanyaSalin();
     bukaAkun(akun, role, salin);
     go(role + '-beranda');
@@ -177,6 +201,19 @@ async function masuk() {
     console.warn('Masuk gagal:', e.code || e.message);
     if ($('#merr')) $('#merr').textContent = pesanGalatMasuk(e);
   } finally { sedangMasuk = false; }
+}
+/* Akses bisa dicabut kapan saja: periksa ulang saat aplikasi dibuka dan saat kembali daring.
+   Galat jaringan bukan penolakan, agar pengguna tetap bisa bekerja saat luring. */
+async function periksaAkses() {
+  const uid = S.user?.uid;
+  if (!uid || !navigator.onLine) return;
+  const izin = await masihBerizin(uid).catch(e => { console.warn('Akses belum bisa diperiksa:', e.code || e.message); return null; });
+  if (izin !== false || S.user?.uid !== uid) return;
+  tutupAkun();
+  akhiriSesi();
+  kini = '';
+  go('depan');
+  toast('Akses akun ini sudah dicabut. Hubungi admin R-PACED.');
 }
 async function hapusAkun() {
   const uid = S.user?.uid;
@@ -231,7 +268,6 @@ const AKSI = {
     go('depan');
     toast('Anda sudah keluar. Isian tetap tersimpan di perangkat ini.');
   },
-  masukGoogle: masuk,
   hapusAkun: () => $('#dlgHapusAkun').showModal(),
   batalHapusAkun: () => $('#dlgHapusAkun').close(),
   yaHapusAkun: hapusAkun,
@@ -364,14 +400,7 @@ document.addEventListener('change', e => {
   if ($('#sisi') && kini === 'peneliti') $('#sisi').innerHTML = pen.sisi();
 });
 const KIRIM = {
-  fMasuk() {
-    const name = $('#mnama').value.trim(), role = $('input[name=mrole]:checked')?.value, err = $('#merr');
-    if (!name) { err.textContent = 'Nama belum diisi. Tulis nama panggilan Anda.'; $('#mnama').focus(); return; }
-    if (!role) { err.textContent = 'Pilih peran dulu: guru atau peneliti.'; $('input[name=mrole]').focus(); return; }
-    S.user = { name, role };
-    save();
-    go(role + '-beranda');
-  },
+  fMasuk: () => masuk(),
   fNama() {
     const v = $('#anama').value.trim();
     if (!v) { toast('Nama belum diisi'); $('#anama').focus(); return; }
@@ -405,6 +434,8 @@ document.addEventListener('submit', e => { e.preventDefault(); KIRIM[e.target.id
 addEventListener('hashchange', render);
 addEventListener('data-berubah', () => { if (!['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) segar(); });
 addEventListener('gagal-simpan', () => toast('Browser ini menolak menyimpan data. Isian Anda akan hilang saat halaman ditutup.'));
+addEventListener('online', periksaAkses);
 load();
 render();
+periksaAkses();
 mulaiPwa(() => { if (kini === 'akun') segar(); });

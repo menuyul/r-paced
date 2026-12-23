@@ -1,0 +1,86 @@
+rules_version = '2';
+// Bawaan: tolak semua. Akses hanya lewat aturan di bawah.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function masuk() { return request.auth != null; }
+    function provider() { return request.auth.token.firebase.sign_in_provider; }
+    function email() { return request.auth.token.email.lower(); }
+    function domainSaya() { return email().split('@')[1]; }
+
+    // Admin dan mesin: masuk dengan kata sandi DAN punya dokumen staf yang aktif.
+    function staf(jenis) {
+      return masuk() && provider() == 'password'
+        && exists(/databases/$(database)/documents/staf/$(request.auth.uid))
+        && get(/databases/$(database)/documents/staf/$(request.auth.uid)).data.aktif == true
+        && get(/databases/$(database)/documents/staf/$(request.auth.uid)).data.jenis == jenis;
+    }
+    function admin() { return staf('admin'); }
+    function pengelola() { return staf('admin') || staf('mesin'); }
+
+    // Pengguna: Google dengan email terverifikasi, diundang atau berdomain yang diizinkan.
+    // Undangan yang dicabut mengalahkan izin domain. Dipakai juga untuk data isian kelak.
+    function berizin() {
+      return masuk() && provider() == 'google.com' && request.auth.token.email_verified == true
+        && (exists(/databases/$(database)/documents/undangan/$(email()))
+          ? get(/databases/$(database)/documents/undangan/$(email())).data.aktif == true
+          : exists(/databases/$(database)/documents/domain/$(domainSaya())));
+    }
+
+    match /undangan/{alamat} {
+      allow get: if pengelola() || (masuk() && email() == alamat);
+      allow list: if pengelola();
+      allow create: if pengelola()
+        && alamat == alamat.lower() && alamat.matches('[^@ /]+@[^@ /]+[.][a-z]{2,}')
+        && request.resource.data.keys().hasOnly(['aktif', 'catatan', 'dibuatOleh', 'dibuatPada'])
+        && request.resource.data.aktif is bool
+        && request.resource.data.catatan is string && request.resource.data.catatan.size() <= 200
+        && request.resource.data.dibuatOleh == request.auth.uid
+        && request.resource.data.dibuatPada == request.time;
+      allow update: if pengelola()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['aktif', 'catatan', 'diubahOleh', 'diubahPada'])
+        && request.resource.data.aktif is bool
+        && request.resource.data.catatan is string && request.resource.data.catatan.size() <= 200
+        && request.resource.data.diubahOleh == request.auth.uid
+        && request.resource.data.diubahPada == request.time;
+      allow delete: if admin();
+    }
+
+    match /domain/{nama} {
+      allow get: if admin() || (masuk() && domainSaya() == nama);
+      allow list: if admin();
+      // Layanan email umum ditolak: mengizinkannya berarti membuka akses untuk siapa saja.
+      allow create: if admin()
+        && nama == nama.lower() && nama.matches('[a-z0-9-]+([.][a-z0-9-]+)+')
+        && !(nama in ['gmail.com', 'googlemail.com', 'yahoo.com', 'yahoo.co.id', 'outlook.com', 'hotmail.com', 'live.com', 'icloud.com'])
+        && request.resource.data.keys().hasOnly(['dibuatOleh', 'dibuatPada'])
+        && request.resource.data.dibuatOleh == request.auth.uid
+        && request.resource.data.dibuatPada == request.time;
+      allow delete: if admin();
+    }
+
+    match /pengguna/{uid} {
+      allow get: if pengelola() || (masuk() && request.auth.uid == uid);
+      allow list: if pengelola();
+      allow create, update: if berizin() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nama', 'email', 'peran', 'terakhir'])
+        && request.resource.data.email == email()
+        && request.resource.data.nama is string && request.resource.data.nama.size() <= 60
+        && request.resource.data.peran in ['guru', 'peneliti']
+        && request.resource.data.terakhir == request.time;
+      allow delete: if admin() || (masuk() && request.auth.uid == uid);
+    }
+
+    match /staf/{uid} {
+      allow get: if admin() || (masuk() && provider() == 'password' && request.auth.uid == uid);
+      allow list: if admin();
+      // Admin tidak bisa mengubah dirinya sendiri, agar tidak terkunci di luar.
+      allow create, update: if admin() && request.auth.uid != uid
+        && request.resource.data.keys().hasOnly(['jenis', 'nama', 'email', 'aktif', 'dibuatOleh', 'dibuatPada'])
+        && request.resource.data.jenis in ['admin', 'mesin']
+        && request.resource.data.nama is string && request.resource.data.nama.size() <= 60
+        && request.resource.data.aktif is bool;
+      allow delete: if admin() && request.auth.uid != uid;
+    }
+  }
+}

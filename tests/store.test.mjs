@@ -13,9 +13,9 @@ const A = { uid: 'a1', nama: 'Ani', email: 'ani@example.com' };
 const B = { uid: 'b2', nama: 'Budi', email: 'budi@example.com' };
 const mulaiCoba = () => { isi.clear(); load(); S.user = { name: 'Tamu', role: 'guru' }; S.g.t = { dp: 'isian coba' }; save(); S.user = null; save(); };
 
-test('normal mempertahankan uid akun, mode coba tanpa uid', () => {
+test('hanya akun dengan uid yang dianggap masuk', () => {
   assert.equal(normal({ user: { name: 'x', role: 'guru', uid: 'a1' } }).user.uid, 'a1');
-  assert.equal('uid' in normal({ user: { name: 'x', role: 'guru' } }).user, false);
+  assert.equal(normal({ user: { name: 'x', role: 'guru' } }).user, null);
 });
 test('isian mode coba hanya disalin bila diminta', () => {
   mulaiCoba();
