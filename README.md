@@ -9,7 +9,7 @@ Situs: <https://r-paced.biz.id>
 
 ## Status
 
-Versi uji coba. Data tersimpan di browser masing-masing, belum ada akun, dan analisis AI belum aktif. Hasil yang tampil adalah contoh dan selalu diberi label contoh. Instrumen masih dalam tahap validasi.
+Versi uji coba. Login Google lewat Firebase Authentication (aktif bila `FIREBASE` di `docs/js/config.js` terisi). Isian tetap tersimpan di browser masing-masing, terpisah per akun, dan analisis AI belum aktif. Hasil yang tampil adalah contoh dan selalu diberi label contoh. Instrumen masih dalam tahap validasi.
 
 ## Struktur
 
@@ -17,6 +17,7 @@ Versi uji coba. Data tersimpan di browser masing-masing, belum ada akun, dan ana
 |---|---|
 | `docs/` | Situs yang diterbitkan GitHub Pages, tanpa proses build |
 | `docs/js/model.js` | Konstruk, prinsip, dan istilah model |
+| `docs/js/auth.js` | Login Google |
 | `docs/js/olah.js` | Perhitungan waktu dan penyusunan roadmap |
 | `docs/js/views/` | Halaman |
 | `tools/buat-sw.mjs` | Pembuat service worker |
@@ -39,6 +40,10 @@ npm run siap
 ```
 
 Perintah ini menjalankan uji dan memperbarui `docs/sw.js`. Tanpa langkah ini, pengguna yang sudah memasang aplikasi tidak menerima versi baru.
+
+## Login Google
+
+Di Firebase Console, project `r-paced`: aktifkan Authentication > Sign-in method > Google; tambahkan `r-paced.biz.id` dan `localhost` di Authentication > Settings > Authorized domains; lalu salin konfigurasi aplikasi Web ke `docs/js/config.js`. Konfigurasi web bersifat publik. Berkas service account tidak pernah masuk repo.
 
 ## Kutipan
 

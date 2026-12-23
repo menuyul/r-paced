@@ -1,7 +1,7 @@
-/* Pintu ke analisis AI di server. Aktif setelah backend tersambung (lihat config.js). */
-import { FIREBASE } from './config.js';
+/* Pintu ke analisis AI di server. Aktif setelah server analisis tersambung (lihat config.js). */
+import { AI_AKTIF } from './config.js';
 
-export const aiSiap = () => FIREBASE !== null;
+export const aiSiap = () => AI_AKTIF;
 export async function analisis() {
   throw Object.assign(new Error('AI belum tersambung'), { code: 'belum_siap' });
 }

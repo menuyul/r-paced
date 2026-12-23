@@ -1,6 +1,7 @@
 import { GSTEPS, ORDER, RSTEPS } from './model.js';
 import { DEMO_G, SAMPLE_GT, SAMPLE_R } from './contoh.js';
-import { S, ui, save, load, hapusSemua, cadangan, risetBaru } from './store.js';
+import { S, ui, save, load, hapusSemua, cadangan, risetBaru, bukaAkun, tutupAkun, perluTanyaSalin } from './store.js';
+import { authAktif, siapkan, pantau, masukGoogle, keluarGoogle, hapusAkunGoogle, pesanGalatMasuk } from './auth.js';
 import { $, salin, tenang, terisi, toast, unduh } from './util.js';
 import { aiSiap, analisis, pesanGalat } from './ai.js';
 import { cariRujukan } from './rujukan.js';
@@ -48,6 +49,7 @@ function render() {
   if (location.hash.slice(1) !== h) history.replaceState(null, '', '#' + h);
   if (pindah) berhenti();
   kini = h;
+  if (authAktif() && (h === 'depan' || S.user?.uid)) siapkan().catch(() => {}); // siap sebelum diketuk, agar popup tidak diblokir
   const fokus = pindah ? null : document.activeElement?.id;
   let html;
   try { html = RUTE[h][0](); } catch (e) { console.error(e); html = umum.pemulihan(); }
@@ -151,6 +153,58 @@ async function rujukan(key) {
   if (kini === 'peneliti-analisis') segar();
 }
 
+/* ---------- akun ---------- */
+const tanyaSalin = () => new Promise(ok => {
+  const d = $('#dlgSalin');
+  d.returnValue = '';
+  d.addEventListener('close', () => ok(d.returnValue === 'ya'), { once: true });
+  d.showModal();
+});
+let sedangMasuk = false;
+async function masuk() {
+  const role = $('input[name=mrole]:checked')?.value, err = $('#merr');
+  if (!role) { err.textContent = 'Pilih peran dulu: guru atau peneliti.'; $('input[name=mrole]').focus(); return; }
+  if (!navigator.onLine) { err.textContent = 'Anda sedang luring. Sambungkan internet untuk masuk dengan Google.'; return; }
+  if (sedangMasuk) return;
+  sedangMasuk = true;
+  err.textContent = '';
+  try {
+    const akun = await masukGoogle();
+    const salin = perluTanyaSalin(akun.uid) && await tanyaSalin();
+    bukaAkun(akun, role, salin);
+    go(role + '-beranda');
+  } catch (e) {
+    console.warn('Masuk gagal:', e.code || e.message);
+    if ($('#merr')) $('#merr').textContent = pesanGalatMasuk(e);
+  } finally { sedangMasuk = false; }
+}
+async function hapusAkun() {
+  const uid = S.user?.uid;
+  $('#dlgHapusAkun').close();
+  if (!uid) return;
+  try {
+    await hapusAkunGoogle(uid);
+  } catch (e) {
+    console.warn('Hapus akun gagal:', e.code || e.message);
+    const p = pesanGalatMasuk(e);
+    if (p) toast(p);
+    return;
+  }
+  hapusSemua(uid);
+  kini = '';
+  go('depan');
+  toast('Akun dan datanya di browser ini sudah dihapus');
+}
+/* Data lokal ditutup lebih dulu, agar keluar tetap berhasil saat luring. */
+const akhiriSesi = () => keluarGoogle().catch(e => console.warn('Sesi Google belum ditutup:', e.message));
+pantau(u => {
+  if (!S.user?.uid || u?.uid === S.user.uid) return;
+  tutupAkun();
+  kini = '';
+  go('depan');
+  toast('Sesi akun berakhir. Masuk lagi untuk membuka isian Anda.');
+});
+
 /* ---------- aksi tombol: data-aksi="nama" data-arg="..." ---------- */
 const AKSI = {
   kutip: () => $('#dlgCite').showModal(),
@@ -163,8 +217,24 @@ const AKSI = {
   unduhData: () => unduh('data-r-paced.json', cadangan()),
   hapusData: () => $('#dlgHapus').showModal(),
   batalHapus: () => $('#dlgHapus').close(),
-  yaHapus: () => { $('#dlgHapus').close(); hapusSemua(); kini = ''; go('depan'); toast('Semua data di browser ini sudah dihapus'); },
-  keluar: () => { S.user = null; save(); go('depan'); toast('Anda sudah keluar. Isian tetap tersimpan di perangkat ini.'); },
+  yaHapus: () => {
+    const akun = S.user?.uid;
+    $('#dlgHapus').close();
+    hapusSemua();
+    if (akun) akhiriSesi();
+    kini = '';
+    go('depan');
+    toast('Data Anda di browser ini sudah dihapus');
+  },
+  keluar: () => {
+    if (S.user.uid) { tutupAkun(); akhiriSesi(); } else { S.user = null; save(); }
+    go('depan');
+    toast('Anda sudah keluar. Isian tetap tersimpan di perangkat ini.');
+  },
+  masukGoogle: masuk,
+  hapusAkun: () => $('#dlgHapusAkun').showModal(),
+  batalHapusAkun: () => $('#dlgHapusAkun').close(),
+  yaHapusAkun: hapusAkun,
   gantiPeran: p => { S.user.role = p; save(); go(p + '-beranda'); },
   langkah: a => { const [w, i] = a.split(':'); S[w].step = +i; save(); render(); scrollTo(0, 0); },
   langkahKe: a => { const [w, i] = a.split(':'); S[w].step = +i; save(); go(w === 'g' ? 'guru' : 'peneliti'); },

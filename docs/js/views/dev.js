@@ -97,7 +97,7 @@ function devSeed(need){const r=S.r;
  if(need!=='paham'){if(r.pick==null)bukaTopik(0);if(!r.roadmap)contohTahap[2]()}
  if(need==='sim'&&!r.sim)contohTahap[4]()}
 function devOpen(id){const d=DN[id];if(!d)return;
- if(d.role&&S.user?.role!==d.role)S.user={name:S.user?.name||'Penguji',role:d.role};
+ if(d.role&&S.user?.role!==d.role)S.user={...S.user,name:S.user?.name||'Penguji',role:d.role};
  if(d.step!=null){(d.lane==='g'?S.g:S.r).step=d.step}
  let seeded=false;if(d.need==='gai'){if(!S.g.ai){S.g.ai={...olahGuru(DEMO_G),demo:true};seeded=true}}else if(d.need){const r=S.r;const miss=d.need==='paham'?!r.paham:d.need==='plan'?!(r.paham&&r.pick!=null&&r.roadmap):!(r.paham&&r.pick!=null&&r.sim);if(miss){devSeed(d.need);seeded=true}}
  save();go(d.route);
